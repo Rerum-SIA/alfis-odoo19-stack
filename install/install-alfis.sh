@@ -219,7 +219,8 @@ if grep -qs "managed by install-alfis.sh" "$CONF"; then
   info "already written by this script; left as it is (edit it by hand for changes)"
 else
   [ -f "$CONF" ] && cp -a "$CONF" "$CONF.before-install-alfis"
-  CHANNELS="root:3,root.api.io:1,root.api.order:1,root.sftp.io:1,root.master.crud:1,root.attachment.crud:2,root.incident:2"
+  ROOT=$((ALFIS_WORKERS - 1)); [ "$ROOT" -ge 1 ] || ROOT=1 # the shared ceiling must stay below the workers
+  CHANNELS="root:$ROOT,root.api.io:1,root.api.order:1,root.sftp.io:1,root.master.crud:1,root.attachment.crud:2,root.incident:2"
   [ "$ALFIS_WITH_CLAUDE" = 1 ] && CHANNELS="$CHANNELS,root.alfis_help_chat:1"
   MASTER=$(openssl rand -base64 24)
   mkdir -p /var/log/odoo
