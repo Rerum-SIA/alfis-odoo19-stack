@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl).
 
 import logging
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import Annotated, Any
 
 from fastapi import Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -18,13 +18,10 @@ from odoo.addons.auth_jwt.exceptions import (
     UnauthorizedMissingCookie,
 )
 from odoo.addons.auth_jwt.models.auth_jwt_validator import AuthJwtValidator
+from odoo.addons.base.models.res_partner import ResPartner
 from odoo.addons.fastapi.dependencies import odoo_env
 
 _logger = logging.getLogger(__name__)
-
-if TYPE_CHECKING:
-    from odoo.addons.base.models.res_partner import ResPartner
-
 
 Payload = dict[str, Any]
 
@@ -188,7 +185,7 @@ class AuthJwtPartner(BaseAuthJwt):
             Environment,
             Depends(odoo_env),
         ],
-    ) -> "ResPartner":
+    ) -> ResPartner:
         validator = _get_auth_jwt_validator(
             self.validator_name or default_validator_name, env
         )

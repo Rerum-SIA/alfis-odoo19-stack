@@ -7,7 +7,7 @@
 
 ## What differs from upstream
 
-Own Odoo 19 port of the 18.0 module (upstream 19.0 not merged; open PR #694).
+Own Odoo 19 port of the 18.0 module (upstream 19.0 not merged; open PR #694). ResPartner is imported directly instead of under TYPE_CHECKING (needed for fastapi>=0.123.7).
 
 Files that differ from the base commit (line endings ignored):
 
