@@ -12,12 +12,15 @@ The Odoo nightly server keeps each daily `.deb` for only about 110 days and then
 
 Large files are attached to GitHub Releases (a release per pinned item). The git tree holds small files.
 
-| Item | Where | Notes |
+| Folder | What | Status |
 |---|---|---|
-| Odoo 19 nightly build | Release `odoo-19.0.20261210` | `.deb`, source `.tar.xz`, `.dsc`, `.changes` |
-| Checksums | `SHA256SUMS` in this tree and in each release | SHA-256 |
-| OCA modules at fixed commits | planned | with a list of local changes per module |
-| wkhtmltox | planned | hand-installed package, no upstream repository |
+| [`odoo/`](odoo/README.md) | Odoo 19 nightly builds (Release assets: `.deb`, source, checksums) | 19.0.20261210 stored |
+| [`oca/`](oca/README.md) | OCA modules at fixed upstream commits, local changes listed | planned |
+| [`wkhtmltox/`](wkhtmltox/README.md) | hand-installed PDF tool, exact `.deb` as Release asset | planned |
+| [`python/`](python/README.md) | pinned Python libraries (constraints with hashes, wheelhouse) | planned |
+| [`docs/UPDATE-RULE.md`](docs/UPDATE-RULE.md) | how anything here is updated | |
+
+`SHA256SUMS` in the root covers the current Odoo release files.
 
 ## Pinned Odoo build
 
