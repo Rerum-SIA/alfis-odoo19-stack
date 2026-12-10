@@ -5,6 +5,8 @@
 - Base commit: `12320e3b056ab01ce2edcda3e14a32c8d7596dbf` (2025-09-26)
 - Reviewed up to: `7e32b1c1b5e22ed2fe663208b0c79b02697bfc0f` (2026-11-09): the upstream commits up to here were looked at in the 2026-12-10 audit (decision in the folder docs); the update panel lists only newer ones.
 - Pinned: 2026-12-10, together with Odoo 19.0.20261210
+- Used by: alfis_eshop B2B API (the web framework of the API; needs endpoint_route_handler)
+- Not taken on purpose: new features (docs only if a field is set, openapi docs), licence header; the memory fix and the starlette/fastapi compatibility fixes are already taken
 
 ## What differs from upstream
 
