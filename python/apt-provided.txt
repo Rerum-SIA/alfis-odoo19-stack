@@ -1,0 +1,18 @@
+# Ubuntu 24.04 (noble) packages the Python layer relies on, with the versions seen on the test server 2026-12-10.
+# Information only: apt keeps these patched through the security pocket. A change of these versions is a reason to re-run the tests.
+python3-jwt 2.7.0-1ubuntu0.6
+python3-cryptography 41.0.7-4ubuntu0.4
+python3-openssl 23.2.0-1ubuntu0.1
+python3-ldap 3.4.4-1ubuntu0.24.04.1
+python3-pycountry 23.12.11+ds1-2
+python3-rstr 3.2.0-1
+python3-xmltodict 0.13.0-1ubuntu0.24.04.1
+python3-openpyxl 3.1.2+dfsg-6
+python3-lxml 5.2.1-1ubuntu0.2
+python3-pil 10.2.0-1ubuntu1.5
+python3-pypdf2 2.12.1-4
+python3-requests 2.31.0+dfsg-1ubuntu1.2
+python3-urllib3 2.0.7-1ubuntu0.8
+python3-idna 3.6-2ubuntu0.2
+python3-charset-normalizer 3.3.2-1
+python3-pyasn1 0.4.8-4ubuntu0.4

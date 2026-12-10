@@ -15,9 +15,9 @@ Large files are attached to GitHub Releases (a release per pinned item). The git
 | Folder | What | Status |
 |---|---|---|
 | [`odoo/`](odoo/README.md) | Odoo 19 nightly builds (Release assets: `.deb`, source, checksums) | 19.0.20261210 stored |
-| [`oca/`](oca/README.md) | OCA modules at fixed upstream commits, local changes listed | planned |
+| [`oca/`](oca/README.md) | OCA modules at fixed upstream commits, local changes listed | 18 modules stored |
 | [`wkhtmltox/`](wkhtmltox/README.md) | hand-installed PDF tool, exact `.deb` as Release asset | planned |
-| [`python/`](python/README.md) | pinned Python libraries (constraints with hashes, wheelhouse) | planned |
+| [`python/`](python/README.md) | pinned Python libraries (lock file with hashes, wheelhouse as Release asset) | lock for 2026-12-10 |
 | [`docs/UPDATE-RULE.md`](docs/UPDATE-RULE.md) | how anything here is updated | |
 
 `SHA256SUMS` in the root covers the current Odoo release files.
