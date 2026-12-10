@@ -4,7 +4,7 @@
 # One run does everything; the only manual actions are starting it and typing the secrets it asks for (access to the private
 # repositories, the new administrator password). Safe to run again: every step looks at what exists.
 #
-#   sudo bash install-alfis.sh                 (asks only for the GitHub token and the administrator password)
+#   sudo bash install-alfis.sh                 (asks only for the GitHub token, the administrator password and e-mail)
 #   sudo GITHUB_TOKEN=... ALFIS_ADMIN_PASSWORD=... bash install-alfis.sh      (no questions at all)
 #
 # What it does (the order is the verified order of rights-design/INSTALL-ORDER.md):
@@ -31,6 +31,10 @@
 #   ALFIS_REHEARSAL       1 = rehearsal on a machine that already runs Odoo: only the database steps run, on a NEW database (set ALFIS_DB),
 #                         which is neutralized at the end; service, packages and configuration are not touched
 #   ALFIS_ADMIN_PASSWORD  new password of the administrator (asked if missing)
+#   ALFIS_ADMIN_EMAIL     e-mail address of the administrator login "admin": a role mailbox that does not depend on LDAP
+#                         (asked if missing). The administrator stays a local account (login admin), never an LDAP user.
+#   ALFIS_COMPANY_NAME    name of the company in Odoo (default: Alfis SIA). The country (Latvia) and the currency (EUR)
+#                         are set before the accounting modules install, so that the Latvian chart of accounts loads.
 #
 # The secrets are never printed and never written into git configuration or the log.
 
@@ -268,11 +272,12 @@ mkdir -p /var/log/odoo "$LOGDIR" "$ALFIS_HOME"; chown odoo:odoo /var/log/odoo "$
 # ---------------------------------------------------------------- 8. database and modules
 say "8  Database $ALFIS_DB and modules"
 db_exists() { runuser -u postgres -- psql -tAc "select 1 from pg_database where datname='$ALFIS_DB'" | grep -q 1; }
-run_odoo() { # run_odoo STEPNAME MODULES
-  local log="$LOGDIR/$1.log"
-  info "installing $2 ..."
-  as_odoo /usr/bin/odoo -c "$CONF" -d "$ALFIS_DB" -i "$2" --stop-after-init --no-http --workers 0 \
-      --without-demo=True --logfile="$log" || { warn "Odoo stopped with an error; log: $log"; return 1; }
+run_odoo() { # run_odoo STEPNAME MODULES [extra odoo options]
+  local log="$LOGDIR/$1.log" step=$1 modules=$2
+  shift 2
+  info "installing $modules ..."
+  as_odoo /usr/bin/odoo -c "$CONF" -d "$ALFIS_DB" -i "$modules" --stop-after-init --no-http --workers 0 \
+      --without-demo=True --logfile="$log" "$@" || { warn "Odoo stopped with an error; log: $log"; return 1; }
   grep -q "Modules loaded" "$log" || { warn "the log does not end with 'Modules loaded': $log"; return 1; }
   if grep -nE " (ERROR|CRITICAL) " "$log" | head -5 | grep .; then warn "errors in $log"; return 1; fi
   return 0
@@ -280,6 +285,25 @@ run_odoo() { # run_odoo STEPNAME MODULES
 if db_exists; then
   info "database $ALFIS_DB already exists: modules are NOT installed again (upgrades are a separate, tested step)"
 else
+  # The company must be Latvian (country, EUR) BEFORE the accounting modules install: a database that Odoo creates from
+  # the command line has the company "My Company" in US dollars and no country, and then no Latvian chart of accounts.
+  run_odoo 0-base base --load-language=lv_LV,lt_LT,et_EE
+  export ALFIS_COMPANY_NAME="${ALFIS_COMPANY_NAME:-Alfis SIA}"
+  cat > "$WORK/company.py" <<'PYEOF'
+import os
+company = env.ref("base.main_company")
+euro = env.ref("base.EUR")
+euro.active = True
+company.write({"name": os.environ["ALFIS_COMPANY_NAME"], "country_id": env.ref("base.lv").id, "currency_id": euro.id})
+env.cr.commit()
+print("COMPANY-OK")
+PYEOF
+  chmod 644 "$WORK/company.py"
+  if runuser -m -u odoo -- env HOME=/var/lib/odoo /usr/bin/odoo shell -c "$CONF" -d "$ALFIS_DB" --no-http < "$WORK/company.py" 2>&1 | grep -q COMPANY-OK; then
+    info "company: $ALFIS_COMPANY_NAME, Latvia, EUR"
+  else
+    warn "could not set the company country and currency; the Latvian chart of accounts would be missing: stop and fix before going on"
+  fi
   run_odoo 1-eshop alfis_eshop
   run_odoo 2-portal alfis_liebherr_portal
   if [ "$ALFIS_WITH_CLAUDE" = 1 ]; then run_odoo 3-help alfis_help,alfis_help_claude; else run_odoo 3-help alfis_help; fi
@@ -293,11 +317,13 @@ fi
 # ---------------------------------------------------------------- 9. administrator and service
 say "9  Administrator and service"
 ask ALFIS_ADMIN_PASSWORD "New password of the Odoo administrator (login: admin)" secret
-export ALFIS_ADMIN_PASSWORD ALFIS_BASE_URL="${ALFIS_BASE_URL:-}"
+ask ALFIS_ADMIN_EMAIL "E-mail address of the administrator (a role mailbox, not a person's LDAP address)"
+export ALFIS_ADMIN_PASSWORD ALFIS_ADMIN_EMAIL ALFIS_BASE_URL="${ALFIS_BASE_URL:-}"
 cat > "$WORK/admin.py" <<'EOF'
 import os
 admin = env.ref("base.user_admin")
 admin.password = os.environ["ALFIS_ADMIN_PASSWORD"]
+admin.email = os.environ["ALFIS_ADMIN_EMAIL"]
 admin.tz = "Europe/Riga"
 if env["res.lang"].search([("code", "=", "lv_LV"), ("active", "=", True)]):
     admin.lang = "lv_LV"
@@ -402,10 +428,13 @@ for line in problems:
 want = ["alfis_access", "hansa_api_backend", "alfis_eshop", "alfis_liebherr_portal", "alfis_help", "alfis_address_ref", "alfis_ldap_roles"]
 state = dict(env["ir.module.module"].search([("name", "in", want)]).mapped(lambda m: (m.name, m.state)))
 print("MODULES-MISSING:", [n for n in want if state.get(n) != "installed"])
+company = env.ref("base.main_company")
+print("COMPANY-CHECK:", company.country_id.code, company.currency_id.name, company.chart_template, env.ref("base.user_admin").login)
 EOF
 chmod 644 "$WORK/final.py"
 OUT=$(runuser -m -u odoo -- env HOME=/var/lib/odoo /usr/bin/odoo shell -c "$CONF" -d "$ALFIS_DB" --no-http < "$WORK/final.py" 2>&1 || true)
 echo "$OUT" | grep -q "LIBS-PROBLEMS: 0" && printf '   ok      Python libraries equal the lock file\n' || { printf '   FAILED  Python libraries\n'; echo "$OUT" | grep -A8 "LIBS-PROBLEMS" | sed 's/^/           /'; FAILED=1; }
+echo "$OUT" | grep -q "COMPANY-CHECK: LV EUR lv admin" && printf '   ok      company is Latvian, EUR, chart of accounts lv, administrator login admin\n' || { printf '   FAILED  company (country, currency, chart of accounts) or administrator login\n'; echo "$OUT" | grep "COMPANY-CHECK" | sed 's/^/           /'; FAILED=1; }
 echo "$OUT" | grep -q "MODULES-MISSING: \[\]" && printf '   ok      all mandatory Alfis modules are installed\n' || { printf '   FAILED  modules\n'; echo "$OUT" | grep "MODULES-MISSING" | sed 's/^/           /'; FAILED=1; }
 
 cat <<EOF
