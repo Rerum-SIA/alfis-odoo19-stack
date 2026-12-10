@@ -1,0 +1,20 @@
+# queue_job: upstream and local changes
+
+- Upstream repository: https://github.com/OCA/queue
+- Branch: 19.0
+- Base commit: `d2a8e902eef111cee495e96bd8bc903155ba29ae` (2026-01-08)
+- Pinned: 2026-12-10, together with Odoo 19.0.20261210
+
+## What differs from upstream
+
+Upstream 19.0.1.0.1 plus backports of upstream 69b868fa (notify managers holding the group through implication), 415420f5 (runjob: update_env instead of env(user=)), 02d70b6b (no jobrunner in odoo shell) and f845b0b5 (cancel all dependent jobs; adapted by hand without the dependency_ids fields). Added test tests/test_cancel_dependents.py.
+
+Files that differ from the base commit (line endings ignored):
+
+- added: tests/test_cancel_dependents.py
+- added: tests/test_subscribe_users_domain.py
+- modified: controllers/main.py
+- modified: job.py
+- modified: jobrunner/__init__.py
+- modified: models/queue_job.py
+- modified: tests/__init__.py
