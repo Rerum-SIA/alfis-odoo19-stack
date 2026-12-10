@@ -3,6 +3,7 @@
 - Upstream repository: https://github.com/OCA/rest-framework
 - Branch: 19.0
 - Base commit: `12320e3b056ab01ce2edcda3e14a32c8d7596dbf` (2025-09-26)
+- Reviewed up to: `7e32b1c1b5e22ed2fe663208b0c79b02697bfc0f` (2026-11-09): the upstream commits up to here were looked at in the 2026-12-10 audit (decision in the folder docs); the update panel lists only newer ones.
 - Pinned: 2026-12-10, together with Odoo 19.0.20261210
 
 ## What differs from upstream

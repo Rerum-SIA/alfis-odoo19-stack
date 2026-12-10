@@ -3,6 +3,7 @@
 - Upstream repository: https://github.com/OCA/helpdesk
 - Branch: 19.0
 - Base commit: `a8c722a03a5c6d76bf86d9feea13ae34c9abb3a5` (2026-08-13)
+- Reviewed up to: `ac444a48ccbce033276ba5db692653b7b7f58069` (2026-12-09): the upstream commits up to here were looked at in the 2026-12-10 audit (decision in the folder docs); the update panel lists only newer ones.
 - Pinned: 2026-12-10, together with Odoo 19.0.20261210
 
 Files that differ from the base commit (line endings ignored):
